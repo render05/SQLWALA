@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management & Analytics</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-main">
+                <h1 class="app-title">Employee Management &amp; Analytics</h1>
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <nav class="app-nav">
+                <button id="btn-tab-dashboard" class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+                <button id="btn-tab-directory" class="nav-tab" onclick="switchTab('directory')">Employee Directory</button>
+            </nav>
+        </header>
+
+        <!-- KPI Cards Grid -->
+        <section class="kpi-grid">
+            <div class="kpi-card" id="kpi-total-employees-card">
+                <div class="kpi-label">Total Employees</div>
+                <div class="kpi-value" id="kpi-total-employees">-</div>
+                <div class="kpi-desc">Registered in database</div>
+            </div>
+            <div class="kpi-card" id="kpi-attrition-rate-card">
+                <div class="kpi-label">Attrition Rate</div>
+                <div class="kpi-value" id="kpi-attrition-rate">-</div>
+                <div class="kpi-desc">Percentage of attrited staff</div>
+            </div>
+            <div class="kpi-card" id="kpi-avg-salary-card">
+                <div class="kpi-label">Average Salary</div>
+                <div class="kpi-value" id="kpi-avg-salary">$0</div>
+                <div class="kpi-desc">Annual average salary</div>
+            </div>
+            <div class="kpi-card" id="kpi-avg-age-card">
+                <div class="kpi-label">Average Age</div>
+                <div class="kpi-value" id="kpi-avg-age">0</div>
+                <div class="kpi-desc">Years of age average</div>
+            </div>
+            <div class="kpi-card" id="kpi-top-department-card">
+                <div class="kpi-label">Top Department</div>
+                <div class="kpi-value" id="kpi-top-department">-</div>
+                <div class="kpi-desc">Most active personnel</div>
+            </div>
+        </section>
+
+        <!-- Main Content Area -->
+        <main class="app-content">
+            
+            <!-- Tab: Dashboard -->
+            <section id="tab-content-dashboard" class="tab-panel active">
+                <div class="charts-grid">
+                    <!-- Chart 1 -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2 class="chart-title">Average Salary by Department</h2>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chart-salary-dept"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart 2 -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2 class="chart-title">Employee Distribution by Country</h2>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chart-country-dist"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart 3 -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2 class="chart-title">Hiring Trend Over Time (Hires per Year)</h2>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chart-hiring-trend"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart 4 -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2 class="chart-title">Employee Age Demographics</h2>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="chart-age-dist"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab: Employee Directory -->
+            <section id="tab-content-directory" class="tab-panel">
+                <!-- Toolbar: Search and Filters -->
+                <div class="directory-toolbar">
+                    <div class="filter-group">
+                        <input type="text" id="search-input" placeholder="Search by name or ID..." class="form-control search-input" oninput="handleSearchInput()">
+                        
+                        <select id="filter-dept" class="form-control filter-select" onchange="applyFilters()">
+                            <option value="">All Departments</option>
+                        </select>
+                        
+                        <select id="filter-country" class="form-control filter-select" onchange="applyFilters()">
+                            <option value="">All Countries</option>
+                        </select>
+                        
+                        <button id="btn-reset-filters" class="btn btn-secondary" onclick="resetFilters()">Reset Filters</button>
+                    </div>
+                    
+                    <button id="btn-add-employee-trigger" class="btn btn-primary" onclick="openAddModal()">Add Employee</button>
+                </div>
+
+                <!-- Employees Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Country</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>Salary</th>
+                                <th>Joining Date</th>
+                                <th>Attrition</th>
+                                <th class="actions-col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table-body">
+                            <!-- Populated dynamically -->
+                            <tr>
+                                <td colspan="10" class="loading-state">Loading employee records...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination Footer -->
+                <div class="directory-footer">
+                    <div class="pagination-info" id="pagination-info">
+                        Showing 0 to 0 of 0 records
+                    </div>
+                    <div class="pagination-controls" id="pagination-controls">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal: Add Employee -->
+    <div id="modal-add-employee" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Employee</h2>
+                <button class="modal-close" onclick="closeAddModal()">&times;</button>
+            </div>
+            <form id="form-add-employee" onsubmit="submitAddEmployee(event)">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="add-name">Full Name</label>
+                            <input type="text" id="add-name" required class="form-control">
+                            <div class="error-msg" id="err-add-name"></div>
+                        </div>
+                        <div class="form-field">
+                            <label for="add-age">Age</label>
+                            <input type="number" id="add-age" required min="18" max="100" class="form-control">
+                            <div class="error-msg" id="err-add-age"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="add-country">Country</label>
+                            <select id="add-country" required class="form-control">
+                                <option value="">Select Country</option>
+                                <option value="USA">USA</option>
+                                <option value="Canada">Canada</option>
+                                <option value="UK">UK</option>
+                                <option value="Germany">Germany</option>
+                                <option value="France">France</option>
+                                <option value="Japan">Japan</option>
+                                <option value="India">India</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="South Africa">South Africa</option>
+                            </select>
+                            <div class="error-msg" id="err-add-country"></div>
+                        </div>
+                        <div class="form-field">
+                            <label for="add-dept">Department</label>
+                            <select id="add-dept" required class="form-control" onchange="updateAddPositions()">
+                                <option value="">Select Department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="HR">HR</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Operations">Operations</option>
+                                <option value="IT">IT</option>
+                            </select>
+                            <div class="error-msg" id="err-add-dept"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="add-position">Position</label>
+                            <select id="add-position" required class="form-control">
+                                <option value="">Select Department First</option>
+                            </select>
+                            <div class="error-msg" id="err-add-position"></div>
+                        </div>
+                        <div class="form-field">
+                            <label for="add-salary">Annual Salary (USD)</label>
+                            <input type="number" id="add-salary" required min="1" class="form-control">
+                            <div class="error-msg" id="err-add-salary"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="add-join-date">Joining Date</label>
+                            <input type="date" id="add-join-date" required class="form-control">
+                            <div class="error-msg" id="err-add-join-date"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Edit Employee -->
+    <div id="modal-edit-employee" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Edit Employee Info</h2>
+                <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="form-edit-employee" onsubmit="submitEditEmployee(event)">
+                <input type="hidden" id="edit-id">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="edit-name">Full Name</label>
+                            <input type="text" id="edit-name" required class="form-control">
+                            <div class="error-msg" id="err-edit-name"></div>
+                        </div>
+                        <div class="form-field">
+                            <label for="edit-age">Age</label>
+                            <input type="number" id="edit-age" required min="18" max="100" class="form-control">
+                            <div class="error-msg" id="err-edit-age"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="edit-country">Country</label>
+                            <select id="edit-country" required class="form-control">
+                                <option value="">Select Country</option>
+                                <option value="USA">USA</option>
+                                <option value="Canada">Canada</option>
+                                <option value="UK">UK</option>
+                                <option value="Germany">Germany</option>
+                                <option value="France">France</option>
+                                <option value="Japan">Japan</option>
+                                <option value="India">India</option>
+                                <option value="Australia">Australia</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="South Africa">South Africa</option>
+                            </select>
+                            <div class="error-msg" id="err-edit-country"></div>
+                        </div>
+                        <div class="form-field">
+                            <label for="edit-dept">Department</label>
+                            <select id="edit-dept" required class="form-control" onchange="updateEditPositions()">
+                                <option value="">Select Department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="HR">HR</option>
+                                <option value="Finance">Finance</option>
+                                <option value="Operations">Operations</option>
+                                <option value="IT">IT</option>
+                            </select>
+                            <div class="error-msg" id="err-edit-dept"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="edit-position">Position</label>
+                            <select id="edit-position" required class="form-control">
+                                <option value="">Select Department First</option>
+                            </select>
+                            <div class="error-msg" id="err-edit-position"></div>
+                        </div>
+                        <div class="form-field">
+                            <label for="edit-salary">Annual Salary (USD)</label>
+                            <input type="number" id="edit-salary" required min="1" class="form-control">
+                            <div class="error-msg" id="err-edit-salary"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label for="edit-join-date">Joining Date</label>
+                            <input type="date" id="edit-join-date" required class="form-control">
+                            <div class="error-msg" id="err-edit-join-date"></div>
+                        </div>
+                        <div class="form-field">
+                            <label for="edit-attrition">Attrition Status</label>
+                            <select id="edit-attrition" required class="form-control">
+                                <option value="No">No (Active)</option>
+                                <option value="Yes">Yes (Attrited)</option>
+                            </select>
+                            <div class="error-msg" id="err-edit-attrition"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Delete Confirmation -->
+    <div id="modal-delete-employee" class="modal">
+        <div class="modal-content modal-content-sm">
+            <div class="modal-header">
+                <h2 class="modal-title">Delete Employee Record</h2>
+                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to permanently delete the employee record for <strong id="delete-name-display">-</strong> (ID: <span id="delete-id-display">-</span>)?</p>
+                <p class="modal-warning-text">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDeleteEmployee()">Delete Record</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
